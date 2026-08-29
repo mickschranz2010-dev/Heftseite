@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heftseite — Hausaufgaben-Planer</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- LOGIN / REGISTRIERUNG -->
+  <section id="login-screen">
+    <h1 class="brand">Heftseite</h1>
+    <p class="brand-sub">Dein Hausaufgaben-Planer</p>
+
+    <div class="login-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth="login">Einloggen</button>
+        <button type="button" class="auth-tab" data-auth="register">Registrieren</button>
+      </div>
+
+      <form id="login-form">
+        <label for="login-username">Name</label>
+        <input id="login-username" type="text" autocomplete="username" required />
+        <label for="login-password">Passwort</label>
+        <input id="login-password" type="password" autocomplete="current-password" required />
+        <button type="submit" class="btn-primary">Einloggen</button>
+      </form>
+
+      <form id="register-form" hidden>
+        <label for="register-username">Name</label>
+        <input id="register-username" type="text" autocomplete="username" required />
+        <label for="register-password">Passwort</label>
+        <input id="register-password" type="password" autocomplete="new-password" minlength="4" required />
+        <label for="register-password2">Passwort wiederholen</label>
+        <input id="register-password2" type="password" autocomplete="new-password" minlength="4" required />
+        <button type="submit" class="btn-primary">Konto erstellen</button>
+      </form>
+
+      <p id="auth-error" class="auth-error" hidden></p>
+
+      <p class="login-hint">Dein Passwort wird nur gehasht gespeichert, nie im Klartext. Für eine echte Veröffentlichung mit Mehrgeräte-Login später ein eigenes Backend ergänzen — siehe README.md.</p>
+    </div>
+  </section>
+
+  <!-- MAIN -->
+  <section id="main-screen" hidden>
+    <header class="top">
+      <h1 class="brand" style="font-size:38px;">Heftseite</h1>
+      <div>
+        <span id="user-badge" class="user-badge"></span>
+        <button id="logout-btn" type="button">Ausloggen</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" type="button" data-view="home">Home</button>
+      <button class="tab-btn" type="button" data-view="homework">Hausaufgaben</button>
+      <button class="tab-btn" type="button" data-view="schedule">Stundenplan</button>
+      <button class="disabled" type="button" disabled>Arbeitsplan <span class="soon">bald</span></button>
+    </nav>
+
+    <!-- HOME -->
+    <div id="view-home">
+      <div id="home-content"></div>
+    </div>
+
+    <!-- HAUSAUFGABEN -->
+    <div id="view-homework" hidden>
+      <div class="add-card">
+        <h2>Neue Hausaufgabe</h2>
+        <form id="hw-form">
+          <div class="form-row">
+            <div class="form-field" style="flex:0 0 170px;">
+              <label for="subject-select">Fach</label>
+              <select id="subject-select">
+                <option>Deutsch</option>
+                <option>Mathe</option>
+                <option>Englisch</option>
+                <option>Französisch</option>
+                <option>Spanisch</option>
+                <option>Latein</option>
+                <option>Biologie</option>
+                <option>Chemie</option>
+                <option>Physik</option>
+                <option>Geschichte</option>
+                <option>Erdkunde</option>
+                <option>Politik/SoWi</option>
+                <option>Religion/Ethik</option>
+                <option>Sport</option>
+                <option>Kunst</option>
+                <option>Musik</option>
+                <option>Informatik</option>
+                <option value="__custom">Sonstiges …</option>
+              </select>
+            </div>
+            <div class="form-field" id="custom-subject-field" style="display:none; flex:0 0 170px;">
+              <label for="custom-subject-input">Eigenes Fach</label>
+              <input id="custom-subject-input" type="text" placeholder="Fachname" />
+            </div>
+            <div class="form-field" style="flex:0 0 160px;">
+              <label for="due-date-input">Fällig am</label>
+              <input id="due-date-input" type="date" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="task-input">Aufgabe</label>
+              <textarea id="task-input" placeholder="z. B. S. 42, Nr. 3–5 rechnen" required></textarea>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="note-input">Notiz (optional)</label>
+              <input id="note-input" type="text" placeholder="z. B. Taschenrechner mitbringen" />
+            </div>
+          </div>
+          <div class="submit-row">
+            <button type="submit">Eintragen</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="status-msg" class="status-msg" aria-live="polite"></div>
+      <div id="hw-list"></div>
+    </div>
+
+    <!-- STUNDENPLAN -->
+    <div id="view-schedule" hidden>
+      <div class="info-box">
+        <strong>Hinweis zu Untis:</strong> Eine automatische Verknüpfung mit WebUntis ist in dieser Version nicht möglich — WebUntis blockiert das direkte Abrufen deines Stundenplans aus dem Browser einer fremden Seite (CORS-Sperre). Trag deinen Stundenplan hier einmal von Hand ein.
+      </div>
+      <div id="now-indicator" class="now-indicator"></div>
+      <div class="schedule-wrap">
+        <table class="schedule" id="schedule-table"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cell edit modal -->
+  <div id="cell-modal" class="modal-overlay" hidden>
+    <div class="modal-card">
+      <h3 id="modal-title">Stunde eintragen</h3>
+      <form id="cell-form">
+        <div class="form-field" style="margin-bottom:12px;">
+          <label for="cell-subject">Fach</label>
+          <input id="cell-subject" type="text" placeholder="z. B. Mathe" required />
+        </div>
+        <div class="form-field" style="margin-bottom:12px;">
+          <label for="cell-color">Farbe für dieses Fach</label>
+          <input id="cell-color" type="color" value="#8899AC" style="height:40px; padding:2px; cursor:pointer;" />
+        </div>
+        <div class="form-field" style="margin-bottom:12px;">
+          <label for="cell-room">Raum (optional)</label>
+          <input id="cell-room" type="text" placeholder="z. B. R204" />
+        </div>
+        <div class="form-field" style="margin-bottom:4px;">
+          <label for="cell-teacher">Lehrkraft (optional)</label>
+          <input id="cell-teacher" type="text" placeholder="z. B. Frau Meyer" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cell-delete" class="btn-danger">Löschen</button>
+          <div class="right">
+            <button type="button" id="cell-cancel" class="btn-secondary">Abbrechen</button>
+            <button type="submit" class="btn-primary" style="width:auto;">Speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
